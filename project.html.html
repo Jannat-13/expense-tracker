@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background-color: #ffe6f0;
+        }
+
+        .container {
+            background: #fff0f5;
+            padding: 20px;
+            width: 350px;
+            margin: auto;
+            margin-top: 40px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        input, button {
+            margin: 5px;
+            padding: 10px;
+            width: 90%;
+            border-radius: 6px;
+            border: 1px solid #ffb6c1;
+        }
+
+        button {
+            background-color: #ff69b4;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #ff4da6;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            margin: 10px;
+            background: #ffd6e7;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>💰 Expense Tracker</h2>
+
+    <h3>Balance: ৳ <span id="balance">0</span></h3>
+
+    <input type="text" id="item" placeholder="Item Name">
+    <input type="number" id="amount" placeholder="Amount">
+    <input type="date" id="date">
+
+    <button onclick="addTransaction('income')">Add Income</button>
+    <button onclick="addTransaction('expense')">Add Expense</button>
+
+    <h3>Transactions</h3>
+    <ul id="list"></ul>
+</div>
+
+<script>
+    let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+    function updateUI() {
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        let balance = 0;
+
+        transactions.forEach((t, index) => {
+
+            balance += t.amount;
+
+            let color = t.amount >= 0 ? "green" : "red";
+
+            let li = document.createElement("li");
+            li.innerHTML = `
+                <b>${t.item}</b><br>
+                <span style="color:${color};">৳ ${t.amount}</span> | ${t.date}
+                <br>
+                <button onclick="deleteItem(${index})">Delete</button>
+            `;
+
+            list.appendChild(li);
+        });
+
+        document.getElementById("balance").innerText = balance;
+    }
+
+    function addTransaction(type) {
+        let item = document.getElementById("item").value;
+        let amount = Number(document.getElementById("amount").value);
+        let date = document.getElementById("date").value;
+
+        if (item === "" || isNaN(amount) || date === "") {
+            alert("Please fill all fields!");
+            return;
+        }
+
+        if (type === "expense") {
+            amount = -Math.abs(amount);
+        } else {
+            amount = Math.abs(amount);
+        }
+
+        let transaction = { item, amount, date };
+        transactions.push(transaction);
+
+        localStorage.setItem("transactions", JSON.stringify(transactions));
+
+        updateUI();
+
+        document.getElementById("item").value = "";
+        document.getElementById("amount").value = "";
+        document.getElementById("date").value = "";
+    }
+
+    function deleteItem(index) {
+        transactions.splice(index, 1);
+        localStorage.setItem("transactions", JSON.stringify(transactions));
+        updateUI();
+    }
+
+    updateUI();
+</script>
+
+</body>
+</html>
